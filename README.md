@@ -1,0 +1,48 @@
+# Sumrush
+
+[Start practicing](https://knn-07.github.io/sumrush/) · [Explore the firm guide](https://knn-07.github.io/sumrush/#guide)
+
+Sumrush is a mental math trainer for quant interviews. Choose a drill, start the clock and review worked solutions after the round. All questions are generated locally.
+
+## Practice modes
+
+| Drill | What to practice |
+| --- | --- |
+| Sprint | Type the answer to advance instantly. Choose the operations, number ranges and a duration from 30 seconds to 10 minutes. |
+| 80 in 8 | Answer 80 multiple-choice arithmetic questions in 8 minutes, including fractions, decimals and signed numbers. |
+| 75 in 10 | Work through 75 mixed calculations in 10 minutes, including percentages and large products. |
+| Sequences | Find the next term using differences, ratios, alternating steps or previous terms. |
+| Estimation | Pick the closest of four numbers. |
+| Probability | Calculate odds and expected net gains for coins, cards, dice and bets. |
+
+Press **Enter** on the practice page to begin. In multiple-choice rounds, use **1–4** or select an answer. **Space** skips a question and **Esc** pauses or resumes. On touchscreens, use the on-screen buttons.
+
+## Where the drills come from
+
+- [Zetamac](https://arithmetic.zetamac.com/) inspired Sprint’s two-minute default and inverse operations. [Maven Securities](https://www.mavensecurities.com/emerging-talent/) recommends timed practice on Zetamac.
+- [Flow Traders](https://www.flowtraders.com/careers/job-description/8094581) specifies 75 questions in 10 minutes for a New York graduate trader role. Its [graduate guide](https://www.flowtraders.com/careers/graduates) also mentions sequences.
+- An [Optiver candidate](https://www.interviewquery.com/guides/optiver-quantitative-analyst/experiences/10058) described an 80-question speed round. Assessments vary by role, office and recruiting cycle.
+- [Da Vinci](https://davincitrading.com/faq/) mentions approximation. [Jane Street](https://www.janestreet.com/probability-markets/) covers probability and expected value.
+
+The [firm guide](./guide.js) links to additional firm publications and reported experiences. These are independent exercises with original questions and scoring. No employer endorses them or sets a passing score for them.
+
+## Scoring and privacy
+
+A correct answer earns one point. Skips and incorrect selections earn zero. Sprint accepts corrections while you type. Accuracy counts skips as misses and excludes questions you never reached. Personal bests compare completed rounds using the same drill, duration and Sprint settings. Early finishes and retries cannot set records.
+
+The browser stores settings, personal bests, up to 120 session summaries and the 10 most recent full reviews in local storage. Use **Stats → Clear history** to remove scores. No sign-in, server-side results, analytics or external assets are required.
+
+## Local use and development
+
+Open [index.html](./index.html) in a modern browser. The site uses plain HTML, CSS and JavaScript, including locally hosted assets. GitHub Pages serves the root of the main branch.
+
+Run the generator tests with Node.js 20 or newer.
+
+```sh
+node --test
+```
+
+- [engine.js](./engine.js) generates prompts, distractors, solutions and explanations.
+- [app.js](./app.js) handles practice, timing, keyboard input and local history.
+- [icons.js](./icons.js) contains the interface icons and pixel art for each mode.
+- [DM Sans](./assets/OFL.txt) is distributed under the SIL Open Font License. The night lake panorama was generated for Sumrush using OpenAI image generation.

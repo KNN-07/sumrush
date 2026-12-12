@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0e0e18">
+  <meta name="description" content="Practice mental math for quant interviews. Time your arithmetic, estimation, sequences and probability skills. Review worked answers and track your progress.">
+  <title>Sumrush · Mental math practice</title>
+  <link rel="icon" href="./assets/star.svg" type="image/svg+xml">
+  <link rel="preload" href="./assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/night-lake.webp" as="image">
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./icons.js"></script>
+  <script defer src="./guide.js"></script>
+  <script defer src="./engine.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap topbar">
+      <a href="#practice" id="brand" aria-label="Sumrush home"><img src="./assets/star.svg" width="44" height="36" alt="">Sumrush</a>
+      <nav aria-label="Main">
+        <a href="#practice" data-page="practice" aria-current="page"><i data-icon="game"></i>Practice</a>
+        <a href="#stats" data-page="stats"><i data-icon="chart"></i>Stats</a>
+        <a href="#guide" data-page="guide"><i data-icon="book"></i>Firm guide</a>
+      </nav>
+      <div class="tools">
+        <button id="sound" class="icon-btn" aria-label="Sound effects"></button>
+        <button id="prefs" class="icon-btn" aria-label="Settings" title="Settings"><i data-icon="gear"></i></button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section id="practice" aria-label="Practice">
+      <h1 class="sr-only">Mental math practice</h1>
+      <div class="scene" id="scene">
+        <div id="sky" aria-hidden="true"></div>
+        <div class="hud">
+          <div class="chip" id="timer" role="timer"><i data-icon="clock"></i><span id="time">02:00</span></div>
+          <div class="chip" id="best" title="Best score for these settings"><i data-icon="trophy"></i>Best <b id="bestValue">—</b></div>
+          <div class="chip" id="points" hidden><i data-icon="star"></i><span id="score">0</span></div>
+        </div>
+        <div id="board">
+          <div id="equation" aria-live="polite" aria-atomic="true"></div>
+          <button id="start" class="primary"><i data-icon="play"></i>Start practice<span class="return"><i data-icon="enter"></i></span></button>
+          <label id="entry" hidden>
+            <span class="sr-only">Your answer</span>
+            <input id="answer" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" type="text" maxlength="9" autocomplete="off" autocorrect="off" spellcheck="false">
+          </label>
+          <div id="choices" role="group" aria-label="Choose the correct answer" hidden></div>
+        </div>
+        <div id="bar" hidden></div>
+      </div>
+      <div id="setup">
+        <div class="section-head">
+          <h2>Practice mode</h2>
+          <button id="help" class="quiet"><i data-icon="help"></i>How to play</button>
+        </div>
+        <div id="modes" role="group" aria-label="Practice mode"></div>
+        <div id="config"></div>
+      </div>
+      <div id="session" hidden>
+        <div class="session-head">
+          <div class="mode-title" id="current"></div>
+          <div class="row">
+            <button class="secondary" id="skip">Skip <i data-icon="skip"></i></button>
+            <button class="secondary" id="pause"><i data-icon="pause"></i>Pause</button>
+          </div>
+        </div>
+        <p class="tip" id="instructions"></p>
+        <div id="feedback" role="status"></div>
+      </div>
+    </section>
+    <section id="stats" hidden></section>
+    <section id="guide" hidden></section>
+    <section id="results" hidden></section>
+    <noscript>Enable JavaScript to practice mental math.</noscript>
+  </main>
+  <dialog id="dialog" aria-labelledby="modalTitle"></dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>
