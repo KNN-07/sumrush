@@ -4,6 +4,10 @@
 
 Sumrush is a mental math trainer for quant interviews. Choose a drill, start the clock and review worked solutions after the round. All questions are generated locally.
 
+## Offline practice
+
+Open [Sumrush](https://knn-07.github.io/sumrush/) online once and let it finish loading. You can then reopen it offline in the same browser or install it using **Install app** or **Add to Home Screen**. All six drills, reviews, stats and the firm guide work offline. External links in the guide need a connection.
+
 ## Practice modes
 
 | Drill | What to practice |
@@ -35,6 +39,10 @@ The browser stores settings, personal bests, up to 120 session summaries and the
 ## Local use and development
 
 Open [index.html](./index.html) in a modern browser. The site uses plain HTML, CSS and JavaScript, including locally hosted assets. GitHub Pages serves the root of the main branch.
+
+To test installation and offline access, serve the project over HTTPS or on localhost. When changing cached files, bump the cache version in [sw.js](./sw.js) and add any new runtime assets to its file list. Close all Sumrush tabs and windows after an update downloads to activate it.
+
+The Open Graph and X card tags in [index.html](./index.html) use absolute GitHub Pages URLs. Update them if the site moves.
 
 Run the generator tests with Node.js 20 or newer.
 

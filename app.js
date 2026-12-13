@@ -562,3 +562,9 @@ function init() {
   go(location.hash.slice(1), true);
 }
 init();
+
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  navigator.serviceWorker.register('./sw.js').catch(error => {
+    console.warn('Sumrush offline setup failed', error);
+  });
+}
