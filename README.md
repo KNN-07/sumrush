@@ -34,6 +34,8 @@ The [firm guide](./guide.js) links to additional firm publications and reported 
 
 A correct answer earns one point. Skips and incorrect selections earn zero. Sprint accepts corrections while you type. Accuracy counts skips as misses and excludes questions you never reached. Personal bests compare completed rounds using the same drill, duration and Sprint settings. Early finishes and retries cannot set records.
 
+**Stats → Average score** shows the mean number of correct answers per completed round over the last 7 calendar days (including today) and the last 10 attempts. Change either number to adjust the window. Both averages use the available saved rounds across all drills and exclude early finishes and retries. Select **Current setup only** to match your practice settings.
+
 The browser stores settings, personal bests, up to 120 session summaries and the 10 most recent full reviews in local storage. Use **Stats → Clear history** to remove scores. No sign-in, server-side results, analytics or external assets are required.
 
 ## Local use and development
@@ -44,7 +46,7 @@ To test installation and offline access, serve the project over HTTPS or on loca
 
 The Open Graph and X card tags in [index.html](./index.html) use absolute GitHub Pages URLs. Update them if the site moves.
 
-Run the generator tests with Node.js 20 or newer.
+Run the tests with Node.js 20 or newer.
 
 ```sh
 node --test
@@ -52,5 +54,6 @@ node --test
 
 - [engine.js](./engine.js) generates prompts, distractors, solutions and explanations.
 - [app.js](./app.js) handles practice, timing, keyboard input and local history.
+- [stats.js](./stats.js) calculates average scores from saved rounds.
 - [icons.js](./icons.js) contains the interface icons and pixel art for each mode.
 - [DM Sans](./assets/OFL.txt) is distributed under the SIL Open Font License. The night lake panorama was generated for Sumrush using OpenAI image generation.

@@ -224,6 +224,22 @@ article .secondary .icon { margin-left:auto; width:17px; }
 .metrics div { background:var(--panel); border:1px solid var(--stroke); border-radius:14px; display:flex; flex-direction:column; padding:20px; gap:8px; }
 .metrics strong { font-size:28px; letter-spacing:-.8px; }
 .metrics div:first-child strong { color:var(--gold); }
+.average-head { flex-wrap:wrap; }
+.average-head label { cursor:pointer; gap:6px; }
+.averages { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.averages > div {
+  display:flex; align-items:center; justify-content:space-between; gap:10px; padding:16px 20px;
+  background:var(--panel); border:1px solid var(--stroke); border-radius:14px;
+}
+.averages label { color:#c0c2d6; font-size:15px; white-space:nowrap; }
+.averages input {
+  margin-inline:4px; width:72px; padding:8px; border-radius:8px; background:var(--bg);
+  border:1px solid #545570; color:var(--ink); font-size:16px; text-align:center;
+}
+.averages input:invalid { border-color:var(--pink); }
+.averages output { display:grid; text-align:right; font-variant-numeric:tabular-nums; }
+.averages strong { font-size:26px; letter-spacing:-.6px; color:var(--lavender); }
+.averages small { font-size:13px; }
 .badge { display:inline-flex; font-size:14px; color:var(--gold); gap:8px; align-items:center; }
 .result-actions { flex-wrap:wrap; gap:16px; }
 .result-actions .primary, .empty .primary { height:44px; font-size:16px; border-radius:10px; }
@@ -305,6 +321,9 @@ details[open] summary > .icon { transform:rotate(180deg); }
   #config.sprint > div:first-child { flex-basis:100%; }
   #times button { flex:1; }
   .metrics { grid-template-columns:repeat(2, 1fr); gap:10px; }
+  .averages { grid-template-columns:1fr; gap:10px; }
+  .averages > div { padding:12px 14px; }
+  .averages strong { font-size:22px; }
   article { align-items:flex-start; }
   .mode-title { flex-wrap:wrap; gap:8px; }
   #choices { grid-template-columns:repeat(2,minmax(0,1fr)); max-width:440px; }
@@ -388,6 +407,9 @@ details[open] summary > .icon { transform:rotate(180deg); }
   .bounds input { width:64px; }
 }
 @media (max-width: 369px) {
+  .averages > div { padding:10px; gap:6px; }
+  .averages label { font-size:13px; }
+  .averages input { width:62px; margin:0; padding-inline:4px; }
   #modes button { padding:11px 6px; }
   #modes small { font-size:9.5px; }
   #modes strong { font-size:12.5px; }
