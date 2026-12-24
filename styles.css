@@ -240,6 +240,38 @@ article .secondary .icon { margin-left:auto; width:17px; }
 .averages output { display:grid; text-align:right; font-variant-numeric:tabular-nums; }
 .averages strong { font-size:26px; letter-spacing:-.6px; color:var(--lavender); }
 .averages small { font-size:13px; }
+#scoreTrend {
+  margin-top:14px; padding:16px 20px; background:var(--panel); border:1px solid var(--stroke);
+  border-radius:14px; font-variant-numeric:tabular-nums;
+}
+#scoreTrend .row { justify-content:space-between; flex-wrap:wrap; gap:6px; }
+#scoreTrend p, #scoreTrend small, #scoreTrend output { color:var(--muted); font-size:13px; }
+#scoreTrend p { margin-top:5px; }
+.trend-plot { display:flex; position:relative; margin:12px 0 0 28px; height:224px; }
+.trend-plot svg { position:absolute; width:100%; height:100%; overflow:visible; }
+.trend-plot line { stroke:var(--stroke); }
+.trend-plot g line { stroke:var(--lavender); stroke-width:2.5; }
+.trend-plot text { fill:var(--muted); font-size:12px; }
+.trend-plot button { --dot:var(--lavender); position:relative; flex:1; font-size:12px; color:var(--muted); }
+.trend-plot button.partial { --dot:var(--gold); }
+.trend-plot button::before {
+  content:''; position:absolute; top:var(--y); left:50%; transform:translate(-50%,-50%);
+  width:7px; height:7px; border:3px solid var(--dot); border-radius:50%; background:var(--panel);
+}
+.trend-plot button[aria-pressed=true]::before { box-shadow:0 0 0 5px color-mix(in srgb,var(--dot) 22%,transparent); }
+.trend-plot button:hover { background:#b5a1ff0c; }
+.trend-plot strong, .trend-plot span { position:absolute; left:0; width:100%; white-space:nowrap; }
+.trend-plot strong { top:calc(var(--y) - 32px); color:var(--ink); font-size:14px; text-shadow:0 0 4px var(--panel),0 0 4px var(--panel); }
+.trend-plot span { top:182px; }
+.trend-plot em { display:block; font-style:normal; font-weight:600; color:var(--dot); }
+#scoreTrend output { border-top:1px solid var(--stroke); padding-top:12px; display:flex; gap:4px 14px; flex-wrap:wrap; }
+#scoreTrend output strong { color:var(--ink); }
+@media (max-width:480px) {
+  #scoreTrend { padding:14px 10px; }
+  .trend-plot { margin-left:22px; }
+  .trend-plot button, .trend-plot text { font-size:clamp(8px,2.9vw,12px); }
+  .trend-plot strong { font-size:clamp(9px,3.3vw,14px); }
+}
 .badge { display:inline-flex; font-size:14px; color:var(--gold); gap:8px; align-items:center; }
 .result-actions { flex-wrap:wrap; gap:16px; }
 .result-actions .primary, .empty .primary { height:44px; font-size:16px; border-radius:10px; }

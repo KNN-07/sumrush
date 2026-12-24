@@ -470,6 +470,60 @@ function results(run, best = false, past = false) {
   if ($('#again')) $('#again').onclick = () => start();
   if ($('#missed')) $('#missed').onclick = () => start(missed.map(x => x.q));
 }
+function renderScoreTrend(key) {
+  const chart = $('#scoreTrend');
+  const { points, total } = scoreTrend(historyList, key);
+  if (!total) {
+    chart.innerHTML = '<h3>Score trend</h3><p>Complete a round to see your score trend.</p>';
+    return;
+  }
+
+  const values = points.map(p => p.score);
+  const low = Math.min(...values);
+  const high = Math.max(...values);
+  // Center four evenly spaced intervals around the scores, including flat series.
+  const step = Math.max(1, Math.ceil((high - low + 1) / 4));
+  const base = Math.max(0, Math.round((low + high) / 2) - 2 * step);
+  const y = score => 170 - 35 * (score - base) / step;
+  const x = i => (i + .5) * 100 / points.length + '%';
+  const grid = [0, 1, 2, 3, 4].map(i => {
+    const tick = base + i * step;
+    return `<line x2="100%" y1="${y(tick)}" y2="${y(tick)}"/>
+      <text x="-6" y="${y(tick) + 4}" text-anchor="end">${tick}</text>`;
+  }).join('');
+  const line = points.slice(1).map((p, i) =>
+    `<line x1="${x(i)}" x2="${x(i + 1)}" y1="${y(points[i].score)}" y2="${y(p.score)}"
+      ${points[i].partial ? 'stroke-dasharray="5 5"' : ''}/>`).join('');
+  function label(p, full = false) {
+    if (p.first === 1) return p.last === 1 ? 'Latest' : 'Last ' + p.last;
+    if (p.first === p.last) return full ? 'Round ' + p.first : p.first;
+    return (full ? 'Rounds ' : '') + `${p.first}–${p.last}`;
+  }
+  const shown = points[0].last;
+  chart.innerHTML = `
+    <div class="row"><h3>Score trend</h3><small>${total > shown ? `Latest ${shown} of ${total} rounds` :
+      `${total} completed ${total === 1 ? 'round' : 'rounds'}`}</small></div>
+    <p>Rounds are grouped in tens, counting back from the latest.</p>
+    <div class="trend-plot">
+      <svg aria-hidden="true">${grid}<g>${line}</g></svg>
+      ${points.map(p => `<button style="--y:${y(p.score)}px" class="${p.partial ? 'partial' : ''}"
+        aria-label="${label(p, true)}, average ${p.score.toFixed(1)}${p.partial ? ', partial group' : ''}">
+        <strong>${p.score.toFixed(1)}</strong>
+        <span>${label(p)}${p.partial ? '<em>Partial</em>' : ''}</span>
+      </button>`).join('')}
+    </div>
+    <output></output>`;
+
+  const buttons = all('#scoreTrend button');
+  function select(index) {
+    const p = points[index];
+    buttons.forEach((button, i) => button.setAttribute('aria-pressed', i === index));
+    $('#scoreTrend output').innerHTML = `<strong>${label(p, true)} · ${p.score.toFixed(1)} avg</strong>
+      <span>${safe(p.scores.join(' · '))}</span>`;
+  }
+  buttons.forEach((button, i) => button.onclick = () => select(i));
+  select(points.length - 1);
+}
 function renderAverages() {
   const setup = $('#currentSetupOnly');
   setup.checked = config.currentSetupOnly;
@@ -503,12 +557,16 @@ function renderAverages() {
       }
     };
   }
+  function refreshSetup() {
+    refresh();
+    renderScoreTrend(setup.checked ? recordKey() : null);
+  }
   setup.onchange = () => {
     config.currentSetupOnly = setup.checked;
     save('config', config);
-    refresh();
+    refreshSetup();
   };
-  refresh();
+  refreshSetup();
 }
 function renderStats() {
   const total = historyList.reduce((sum,x) => sum + x.total, 0);
@@ -525,6 +583,7 @@ function renderStats() {
       <div><label>Last <input id="averageAttempts" aria-label="Number of attempts" type="number" inputmode="numeric" min="1" max="${historyLimit}" required> <span>attempts</span></label>
         <output id="averageAttemptsResult" for="averageAttempts currentSetupOnly"></output></div>
     </div>
+    <div id="scoreTrend"></div>
     <div class="section-head"><h2>Session history</h2><button id="clear" class="quiet">Clear history</button></div>
     <div class="history">${historyList.map((r,i) => {
       const date = new Date(r.date).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});

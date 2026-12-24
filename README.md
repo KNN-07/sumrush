@@ -36,6 +36,8 @@ A correct answer earns one point. Skips and incorrect selections earn zero. Spri
 
 **Stats → Average score** shows the mean number of correct answers per completed round over the last 7 calendar days (including today) and the last 10 attempts. Change either number to adjust the window. Both averages use the available saved rounds across all drills and exclude early finishes and retries. Select **Current setup only** to match your practice settings.
 
+**Score trend** shows up to 70 completed rounds, grouped by counting back from the newest. The rightmost point averages the latest 10 scores, the next point to its left averages the previous 10, and so on. A group with fewer than 10 rounds is marked **Partial**. Select a point to see its scores, newest first. The graph follows **Current setup only** and keeps groups of 10 when you change the averages above it.
+
 The browser stores settings, personal bests, up to 120 session summaries and the 10 most recent full reviews in local storage. Use **Stats → Clear history** to remove scores. No sign-in, server-side results, analytics or external assets are required.
 
 ## Local use and development
