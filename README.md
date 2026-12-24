@@ -6,7 +6,7 @@ Sumrush is a mental math trainer for quant interviews. Choose a drill, start the
 
 ## Offline practice
 
-Open [Sumrush](https://knn-07.github.io/sumrush/) online once and let it finish loading. You can then reopen it offline in the same browser or install it using **Install app** or **Add to Home Screen**. All six drills, reviews, stats and the firm guide work offline. External links in the guide need a connection.
+Open [Sumrush](https://knn-07.github.io/sumrush/) online once and let it finish loading. You can then reopen it offline in the same browser or install it using **Install app** or **Add to Home Screen**. All six drills, stats, session history, reviews and the firm guide work offline. External links in the guide need a connection.
 
 ## Practice modes
 
@@ -38,7 +38,7 @@ A correct answer earns one point. Skips and incorrect selections earn zero. Spri
 
 **Score trend** shows up to 70 completed rounds, grouped by counting back from the newest. The rightmost point averages the latest 10 scores, the next point to its left averages the previous 10, and so on. A group with fewer than 10 rounds is marked **Partial**. Select a point to see its scores, newest first. The graph follows **Current setup only** and keeps groups of 10 when you change the averages above it.
 
-The browser stores settings, personal bests, up to 120 session summaries and the 10 most recent full reviews in local storage. Use **Stats → Clear history** to remove scores. No sign-in, server-side results, analytics or external assets are required.
+**History** lists up to 120 saved sessions. Open any of the 10 most recent sessions to review your answers. **History → Clear history** removes all saved sessions and personal bests from this browser and keeps your settings. No sign-in, server-side results, analytics or external assets are required.
 
 ## Local use and development
 

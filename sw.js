@@ -2,7 +2,7 @@
 
 // Bump the version whenever a cached file changes.
 const prefix = 'sumrush-' + self.registration.scope + '-';
-const cacheName = prefix + 'v3';
+const cacheName = prefix + 'v4';
 const files = [
   './', './styles.css', './icons.js', './guide.js', './engine.js', './stats.js', './app.js',
   './manifest.webmanifest', './assets/dm-sans.woff2', './assets/night-lake.webp',

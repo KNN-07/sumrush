@@ -24,6 +24,7 @@ const ops = ['+', '−', '×', '÷'];
 const opNames = ['Addition', 'Subtraction', 'Multiplication', 'Division'];
 const lengths = [30, 60, 120, 300, 600];
 const historyLimit = 120;
+const reviewLimit = 10;
 const defaults = { mode: 'sprint', ops, seconds: 120, ranges: [[2,100],[2,100],[2,12],[2,100]], sound: true, motion: true, autoPause: true, plain: false,
   averageDays: 7, averageAttempts: 10, currentSetupOnly: false };
 let inMemory = false;
@@ -376,8 +377,7 @@ function finish(complete) {
     skipped: run.items.filter(x => x.value === null).length, items: run.items };
   if (!run.retry && (complete || run.items.length)) {
     historyList.unshift(lastRun);
-    // Keep summaries for 120 rounds and full reviews for the latest 10.
-    historyList = historyList.slice(0,historyLimit).map((row, i) => i < 10 ? row : {...row, items:undefined});
+    historyList = historyList.slice(0,historyLimit).map((row, i) => i < reviewLimit ? row : {...row, items:undefined});
     save('history', historyList);
   }
   active = null;
@@ -443,7 +443,7 @@ function breakdown(items) {
 }
 function results(run, best = false, past = false) {
   const missed = run.items.filter(item => item.q.answer !== item.value);
-  const again = past ? 'Back to stats' : 'Change setup';
+  const again = past ? 'Back to history' : 'Change setup';
   const title = past ? 'Session review' : run.complete ? 'Practice complete' : 'Practice ended';
   const perMinute = run.elapsed ? (run.correct * 60 / run.elapsed).toFixed(1) : '—';
   $('#results').innerHTML = `
@@ -465,7 +465,7 @@ function results(run, best = false, past = false) {
         <div class="detail"><small>${safe(q.category)}</small><p>Answer <strong>${safe(choiceLabel(q,q.answer))}</strong></p>${safe(q.explanation)}</div>
       </details>`).join('') || '<p>No answers recorded. Start another round to see worked solutions.</p>'}</div>`;
   show('results');
-  $('#back').onclick = () => go(past ? 'stats' : 'practice', true);
+  $('#back').onclick = () => go(past ? 'history' : 'practice', true);
   if ($('#onlyMissed')) $('#onlyMissed').onchange = e => $('.review').classList.toggle('misses', e.target.checked);
   if ($('#again')) $('#again').onclick = () => start();
   if ($('#missed')) $('#missed').onclick = () => start(missed.map(x => x.q));
@@ -568,12 +568,16 @@ function renderAverages() {
   };
   refreshSetup();
 }
+function emptySessions(message) {
+  return `<div class="empty"><img src="./assets/star.svg" width="64" height="56" alt=""><h2>Ready for your first round?</h2>
+    <p>${message}</p><button class="primary">${icon('play')}Go to practice</button></div>`;
+}
 function renderStats() {
   const total = historyList.reduce((sum,x) => sum + x.total, 0);
   const correct = historyList.reduce((sum,x) => sum + x.correct, 0);
   const seconds = historyList.reduce((sum,x) => sum + x.elapsed, 0);
   $('#stats').innerHTML = `
-    <h1>Your stats</h1><p class="lead">${inMemory ? 'Browser storage is unavailable. Progress stays in this tab.' : `Your last ${historyLimit} sessions are stored in this browser. Open a recent session to review your answers.`}</p>
+    <h1>Your stats</h1><p class="lead">${inMemory ? 'Browser storage is unavailable. Progress stays in this tab.' : `Totals cover your last ${historyLimit} sessions in this browser.`}</p>
     ${metrics([['Sessions',historyList.length],['Correct answers',correct],['Accuracy',rate(correct,total)],['Practice time',clock(Math.round(seconds))]])}
     ${historyList.length ? `<div class="section-head average-head"><h2>Average score</h2>
       <label class="small row"><input type="checkbox" id="currentSetupOnly">Current setup only (${modes[config.mode].name} · ${clock(duration())})</label></div>
@@ -584,27 +588,35 @@ function renderStats() {
         <output id="averageAttemptsResult" for="averageAttempts currentSetupOnly"></output></div>
     </div>
     <div id="scoreTrend"></div>
-    <div class="section-head"><h2>Session history</h2><button id="clear" class="quiet">Clear history</button></div>
+    <p class="tip">Accuracy counts skipped questions as misses. Only completed sessions count toward average scores and personal bests. Retries are for review.</p>` :
+    emptySessions('Practice a few questions to see your scores here.')}`;
+  if (historyList.length) renderAverages();
+  else $('#stats .empty button').onclick = () => go('practice');
+}
+function renderHistory() {
+  $('#history').innerHTML = `
+    <div class="section-head"><h1>Session history</h1>${historyList.length ? '<button id="clear" class="quiet">Clear history</button>' : ''}</div>
+    <p class="lead">${inMemory ? 'Browser storage is unavailable. Progress stays in this tab.' : `This browser stores your last ${historyLimit} sessions.`} Open any of the last ${reviewLimit} sessions to review your answers.</p>
+    ${historyList.length ? `
     <div class="history">${historyList.map((r,i) => {
       const date = new Date(r.date).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
       const tag = r.items ? 'button' : 'div';
       return `<${tag} class="history-row" data-index="${i}">${sprite(r.mode)}<span><strong>${modes[r.mode].name} · ${clock(r.seconds)}</strong>
         <small>${date}${r.complete ? '' : ' · Ended early'}</small></span><span>${r.correct} / ${r.total}<small>Correct</small></span>
         <span>${rate(r.correct,r.total)}<small>Accuracy</small></span>${r.items ? icon('arrow') : ''}</${tag}>`;
-    }).join('')}</div>
-    <p class="tip">Accuracy counts skipped questions as misses. Early finishes appear in history. Only completed sessions count toward average scores and personal bests. Retries are for review.</p>` :
-    `<div class="empty"><img src="./assets/star.svg" width="64" height="56" alt=""><h2>Ready for your first round?</h2>
-      <p>Practice a few questions to see your scores and worked solutions here.</p><button class="primary" id="try">${icon('play')}Go to practice</button></div>`}`;
-  if (historyList.length) renderAverages();
+    }).join('')}</div>` : emptySessions('Practice a few questions to see your sessions and worked solutions here.')}`;
+  if (!historyList.length) {
+    $('#history .empty button').onclick = () => go('practice');
+    return;
+  }
   all('button.history-row').forEach(btn => btn.onclick = () => results(historyList[Number(btn.dataset.index)],false,true));
-  if ($('#try')) $('#try').onclick = () => go('practice');
-  if ($('#clear')) $('#clear').onclick = () => {
+  $('#clear').onclick = () => {
     modal('Clear practice history?', '<p>This removes all saved sessions and personal bests from this browser. Your settings will stay.</p><div class="actions"><button id="cancel" class="quiet">Cancel</button><button id="erase" class="secondary danger">Clear history</button></div>');
     $('#cancel').onclick = closeModal;
     $('#erase').onclick = () => {
       historyList = []; records = {};
       save('history', historyList); save('records', records);
-      closeModal(); renderStats(); update();
+      closeModal(); renderHistory(); update();
     };
   };
 }
@@ -648,11 +660,12 @@ function go(page, replace = false) {
     pause();
     return;
   }
-  if (!['guide','practice','stats'].includes(page)) page = 'practice';
+  if (!['guide','practice','stats','history'].includes(page)) page = 'practice';
   if ($('#dialog').open) closeModal();
   if (location.hash !== '#' + page) history[replace ? 'replaceState' : 'pushState'](null,'','#' + page);
   if (page === 'guide' && !$('#search')) renderGuide();
   if (page === 'stats') renderStats();
+  if (page === 'history') renderHistory();
   show(page);
 }
 function init() {

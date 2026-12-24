@@ -317,6 +317,7 @@ details[open] summary > .icon { transform:rotate(180deg); }
   .options button { padding-inline:14px; }
 }
 @media (max-width: 980px) {
+  .topbar { column-gap:16px; }
   .scene { background-size:cover; background-position: 64% center; }
   .pixel-math { height:65px; }
   #modes { grid-template-columns:repeat(3,minmax(0,1fr)); }
@@ -335,7 +336,7 @@ details[open] summary > .icon { transform:rotate(180deg); }
 }
 @media (max-width: 800px) {
   .tools { gap: 0; }
-  .topbar { display:flex; justify-content:space-between; height:66px; }
+  .topbar { display:flex; justify-content:space-between; height:66px; column-gap:0; }
   #brand { font-size:24px; gap:6px; }
   #brand img { width:36px; }
   nav a { font-size:14px; gap:6px; }
@@ -438,6 +439,9 @@ details[open] summary > .icon { transform:rotate(180deg); }
   .bounds { font-size:14px; gap:8px; }
   .bounds input { width:64px; }
 }
+@media (max-width: 399px) {
+  nav .icon { display:none; }
+}
 @media (max-width: 369px) {
   .averages > div { padding:10px; gap:6px; }
   .averages label { font-size:13px; }
@@ -453,7 +457,7 @@ details[open] summary > .icon { transform:rotate(180deg); }
   .playing #equation.story { font-size:17px; }
   .result-actions button { flex:1; white-space: nowrap; }
   .result-actions .icon { display:none; }
-  #results h1 { font-size:21px; }
+  #results h1, #history h1 { font-size:21px; }
 }
 @media (orientation: landscape) and (max-height:540px) {
   .playing header, .playing #instructions { display:none; }
