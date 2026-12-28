@@ -40,6 +40,7 @@ if (!Object.hasOwn(modes, config.mode) || !lengths.includes(config.seconds) ||
     !Array.isArray(config.ranges) || config.ranges.length !== 4 ||
     !config.ranges.every(r => Array.isArray(r) && r.length === 2 && r.every(n => Number.isInteger(n) && n > 0 && n < 1000) && r[0] <= r[1])) config = { ...defaults };
 let historyList = load('history', []);
+let historyPage = 1;
 let records = load('records', {});
 let active = null;
 let currentPage = 'practice';
@@ -375,6 +376,7 @@ function finish(complete) {
     skipped: run.items.filter(x => x.value === null).length, items: run.items };
   if (!run.retry && (complete || run.items.length)) {
     historyList = retainedHistory([lastRun, ...historyList]);
+    historyPage = 1;
     save('history', historyList);
   }
   active = null;
@@ -591,35 +593,63 @@ function renderStats() {
   else $('#stats .empty button').onclick = () => go('practice');
 }
 function renderHistory() {
+  const pageSize = 10;
+  const pages = Math.ceil(historyList.length / pageSize);
+  const pager = pages <= 1 ? '' : `
+    <div class="history-pager" role="group" aria-label="History pages">
+      <small></small>
+      <div class="row">
+        <button class="secondary prev" aria-label="Previous page">${icon('arrow')}</button>
+        <select class="secondary" aria-label="History page">
+          ${Array.from({length: pages}, (_, i) => `<option value="${i+1}">Page ${i+1} of ${pages}</option>`).join('')}
+        </select>
+        <button class="secondary next" aria-label="Next page">${icon('arrow')}</button>
+      </div>
+    </div>`;
   $('#history').innerHTML = `
     <div class="section-head"><h1>Session history</h1>${historyList.length ? '<button id="clear" class="quiet">Clear history</button>' : ''}</div>
     <p class="lead">${inMemory ? 'Browser storage is unavailable. Progress stays in this tab.' : 'This browser saves up to 2 MB of history, removing the oldest sessions first.'} Review answers for up to ${reviewLimit} recent sessions.</p>
-    ${historyList.length ? '<div class="history"></div><button id="moreHistory" class="secondary wide">Show older sessions</button>' : emptySessions('Practice a few questions to see your sessions and worked solutions here.')}`;
+    ${historyList.length ? `${pager}<div class="history"></div>${pager}` : emptySessions('Practice a few questions to see your sessions and worked solutions here.')}`;
   if (!historyList.length) {
     $('#history .empty button').onclick = () => go('practice');
     return;
   }
-  let shown = 0;
-  function showMore() {
-    const batch = historyList.slice(shown, shown + 100);
-    $('.history').insertAdjacentHTML('beforeend', batch.map((r,i) => {
+  const pagers = all('.history-pager');
+  function showPage(page, focus) {
+    historyPage = page;
+    const start = (page - 1) * pageSize;
+    const rows = historyList.slice(start, start + pageSize);
+    $('.history').innerHTML = rows.map((r,i) => {
       const date = new Date(r.date).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
       const tag = r.items ? 'button' : 'div';
-      return `<${tag} class="history-row" data-index="${shown + i}">${sprite(r.mode)}<span><strong>${modes[r.mode].name} · ${clock(r.seconds)}</strong>
+      return `<${tag} class="history-row" data-index="${start + i}">${sprite(r.mode)}<span><strong>${modes[r.mode].name} · ${clock(r.seconds)}</strong>
         <small>${date}${r.complete ? '' : ' · Ended early'}</small></span><span>${r.correct} / ${r.total}<small>Correct</small></span>
         <span>${rate(r.correct,r.total)}<small>Accuracy</small></span>${r.items ? icon('arrow') : ''}</${tag}>`;
-    }).join(''));
-    shown += batch.length;
-    $('#moreHistory').hidden = shown === historyList.length;
+    }).join('');
+    all('button.history-row').forEach(btn => btn.onclick = () => results(historyList[Number(btn.dataset.index)],false,true));
+    for (const bar of pagers) {
+      bar.querySelector('small').textContent = `${start + 1}–${start + rows.length} of ${historyList.length} sessions`;
+      bar.querySelector('select').value = page;
+      bar.querySelector('.prev').disabled = page === 1;
+      bar.querySelector('.next').disabled = page === pages;
+    }
+    if (focus) {
+      const control = pagers[0].querySelector(focus);
+      (control.disabled ? pagers[0].querySelector('select') : control).focus({preventScroll:true});
+      window.scrollTo(0,0);
+    }
   }
-  showMore();
-  $('#moreHistory').onclick = showMore;
-  all('button.history-row').forEach(btn => btn.onclick = () => results(historyList[Number(btn.dataset.index)],false,true));
+  for (const bar of pagers) {
+    bar.querySelector('.prev').onclick = () => showPage(historyPage - 1, '.prev');
+    bar.querySelector('.next').onclick = () => showPage(historyPage + 1, '.next');
+    bar.querySelector('select').onchange = e => showPage(Number(e.target.value), 'select');
+  }
+  showPage(historyPage);
   $('#clear').onclick = () => {
     modal('Clear practice history?', '<p>This removes all saved sessions and personal bests from this browser. Your settings will stay.</p><div class="actions"><button id="cancel" class="quiet">Cancel</button><button id="erase" class="secondary danger">Clear history</button></div>');
     $('#cancel').onclick = closeModal;
     $('#erase').onclick = () => {
-      historyList = []; records = {};
+      historyList = []; historyPage = 1; records = {};
       save('history', historyList); save('records', records);
       closeModal(); renderHistory(); update();
     };

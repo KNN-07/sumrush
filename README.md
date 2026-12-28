@@ -38,7 +38,9 @@ A correct answer earns one point. Skips and incorrect selections earn zero. Spri
 
 **Score trend** shows up to 70 completed rounds, grouped by counting back from the newest. The rightmost point averages the latest 10 scores, the next point to its left averages the previous 10, and so on. A group with fewer than 10 rounds is marked **Partial**. Select a point to see its scores, newest first. The graph follows **Current setup only** and keeps groups of 10 when you change the averages above it.
 
-**History** stores up to 2 MB of sessions in this browser. When a new session would exceed that limit, the oldest sessions are removed first. Answer reviews are available for up to 10 recent sessions. **History → Clear history** removes all saved sessions and personal bests from this browser and keeps your settings. No sign-in, server-side results, analytics or external assets are required.
+**History** shows 10 sessions per page, newest first. Use the arrows or choose a page above or below the list. Answer reviews are available for up to 10 recent sessions.
+
+This browser stores up to 2 MB of history. When a new session would exceed that limit, the oldest sessions are removed first. **History → Clear history** removes all saved sessions and personal bests from this browser and keeps your settings. No sign-in, server-side results, analytics or external assets are required.
 
 ## Local use and development
 

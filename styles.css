@@ -32,7 +32,7 @@ button, a { transition: color .15s, background .15s, border-color .15s, transfor
 button { background: none; border: 0; padding: 0; cursor: pointer; }
 a { text-decoration: none; color: var(--lavender); }
 a:hover { color: #dfd3ff; }
-button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visible { outline: 3px solid #baa0ff; outline-offset: 4px; }
+button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #baa0ff; outline-offset: 4px; }
 button:active { transform: translateY(1px); }
 .sr-only { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; white-space: nowrap; }
 .wrap { max-width: 1080px; width: calc(100% - 2 * var(--edge)); margin-inline: auto; }
@@ -279,6 +279,19 @@ article .secondary .icon { margin-left:auto; width:17px; }
 .empty p { margin: 10px auto 20px; }
 .empty h2 { margin-top:16px; }
 .empty button { margin:auto; }
+.history-pager {
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap;
+  gap:12px; margin-top:20px; font-variant-numeric:tabular-nums;
+}
+.history-pager .row { gap:8px; }
+.history-pager button { min-width:44px; padding:0; }
+.history-pager .prev .icon { transform:rotate(180deg); }
+.history-pager button:disabled { opacity:.4; cursor:default; }
+.history-pager select { font-family:inherit; padding-inline:12px; cursor:pointer; }
+@media (max-width: 480px) {
+  .history-pager { flex-direction:column; }
+  .history-pager select { padding-inline:6px; font-size:16px; }
+}
 .history-row, summary {
   display:grid; grid-template-columns: 36px minmax(0,1fr) 15% 15% 24px; gap: 16px; align-items:center;
   border-bottom:1px solid var(--stroke); padding:20px 12px; width:100%; text-align:left;
