@@ -1,5 +1,27 @@
 'use strict';
 
+const historyLimitBytes = 2 * 1024 * 1024;
+const reviewLimit = 10;
+
+// Count two bytes per UTF-16 code unit in the JSON saved to localStorage.
+function retainedHistory(history) {
+  const kept = [];
+  let remaining = historyLimitBytes - 4; // Opening and closing brackets
+  for (let row of history) {
+    if (kept.length) remaining -= 2; // Comma
+    let bytes = JSON.stringify(row).length * 2;
+    if (row.items && (kept.length >= reviewLimit || bytes > remaining)) {
+      // Keep the score even if a very large review cannot fit.
+      row = { ...row, items: undefined };
+      bytes = JSON.stringify(row).length * 2;
+    }
+    if (bytes > remaining) break;
+    remaining -= bytes;
+    kept.push(row);
+  }
+  return kept;
+}
+
 // Session summaries are stored newest first. Each finished round has equal weight.
 function completedRounds(history, key) {
   return history.filter(r => r.complete && !r.retry && (!key || r.key === key));
@@ -36,4 +58,4 @@ function scoreTrend(history, key = null) {
   return { points: points.reverse(), total: rounds.length };
 }
 
-if (typeof module !== 'undefined') module.exports = { scoreAverages, scoreTrend };
+if (typeof module !== 'undefined') module.exports = { retainedHistory, scoreAverages, scoreTrend };

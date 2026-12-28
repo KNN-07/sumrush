@@ -23,8 +23,6 @@ const modes = {
 const ops = ['+', '−', '×', '÷'];
 const opNames = ['Addition', 'Subtraction', 'Multiplication', 'Division'];
 const lengths = [30, 60, 120, 300, 600];
-const historyLimit = 120;
-const reviewLimit = 10;
 const defaults = { mode: 'sprint', ops, seconds: 120, ranges: [[2,100],[2,100],[2,12],[2,100]], sound: true, motion: true, autoPause: true, plain: false,
   averageDays: 7, averageAttempts: 10, currentSetupOnly: false };
 let inMemory = false;
@@ -376,8 +374,7 @@ function finish(complete) {
     correct: run.score, total: run.items.length, complete, retry: !!run.retry, count:run.count,
     skipped: run.items.filter(x => x.value === null).length, items: run.items };
   if (!run.retry && (complete || run.items.length)) {
-    historyList.unshift(lastRun);
-    historyList = historyList.slice(0,historyLimit).map((row, i) => i < reviewLimit ? row : {...row, items:undefined});
+    historyList = retainedHistory([lastRun, ...historyList]);
     save('history', historyList);
   }
   active = null;
@@ -539,7 +536,7 @@ function renderAverages() {
       const { score, count } = result;
       output.innerHTML = input.validity.valid
         ? `<strong>${score === null ? '—' : score.toFixed(1)}</strong><small>${count} ${count === 1 ? 'round' : 'rounds'}</small>`
-        : `<small>Enter 1–${input.max}</small>`;
+        : `<small>${input.max ? 'Enter 1–' + input.max : 'Enter a positive whole number'}</small>`;
     }
   }
 
@@ -577,14 +574,14 @@ function renderStats() {
   const correct = historyList.reduce((sum,x) => sum + x.correct, 0);
   const seconds = historyList.reduce((sum,x) => sum + x.elapsed, 0);
   $('#stats').innerHTML = `
-    <h1>Your stats</h1><p class="lead">${inMemory ? 'Browser storage is unavailable. Progress stays in this tab.' : `Totals cover your last ${historyLimit} sessions in this browser.`}</p>
+    <h1>Your stats</h1><p class="lead">${inMemory ? 'Browser storage is unavailable. Progress stays in this tab.' : 'Totals include all sessions saved in this browser.'}</p>
     ${metrics([['Sessions',historyList.length],['Correct answers',correct],['Accuracy',rate(correct,total)],['Practice time',clock(Math.round(seconds))]])}
     ${historyList.length ? `<div class="section-head average-head"><h2>Average score</h2>
       <label class="small row"><input type="checkbox" id="currentSetupOnly">Current setup only (${modes[config.mode].name} · ${clock(duration())})</label></div>
     <div class="averages">
       <div><label>Last <input id="averageDays" aria-label="Number of days" type="number" inputmode="numeric" min="1" max="999" required> <span>days</span></label>
         <output id="averageDaysResult" for="averageDays currentSetupOnly"></output></div>
-      <div><label>Last <input id="averageAttempts" aria-label="Number of attempts" type="number" inputmode="numeric" min="1" max="${historyLimit}" required> <span>attempts</span></label>
+      <div><label>Last <input id="averageAttempts" aria-label="Number of attempts" type="number" inputmode="numeric" min="1" required> <span>attempts</span></label>
         <output id="averageAttemptsResult" for="averageAttempts currentSetupOnly"></output></div>
     </div>
     <div id="scoreTrend"></div>
@@ -596,19 +593,27 @@ function renderStats() {
 function renderHistory() {
   $('#history').innerHTML = `
     <div class="section-head"><h1>Session history</h1>${historyList.length ? '<button id="clear" class="quiet">Clear history</button>' : ''}</div>
-    <p class="lead">${inMemory ? 'Browser storage is unavailable. Progress stays in this tab.' : `This browser stores your last ${historyLimit} sessions.`} Open any of the last ${reviewLimit} sessions to review your answers.</p>
-    ${historyList.length ? `
-    <div class="history">${historyList.map((r,i) => {
-      const date = new Date(r.date).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
-      const tag = r.items ? 'button' : 'div';
-      return `<${tag} class="history-row" data-index="${i}">${sprite(r.mode)}<span><strong>${modes[r.mode].name} · ${clock(r.seconds)}</strong>
-        <small>${date}${r.complete ? '' : ' · Ended early'}</small></span><span>${r.correct} / ${r.total}<small>Correct</small></span>
-        <span>${rate(r.correct,r.total)}<small>Accuracy</small></span>${r.items ? icon('arrow') : ''}</${tag}>`;
-    }).join('')}</div>` : emptySessions('Practice a few questions to see your sessions and worked solutions here.')}`;
+    <p class="lead">${inMemory ? 'Browser storage is unavailable. Progress stays in this tab.' : 'This browser saves up to 2 MB of history, removing the oldest sessions first.'} Review answers for up to ${reviewLimit} recent sessions.</p>
+    ${historyList.length ? '<div class="history"></div><button id="moreHistory" class="secondary wide">Show older sessions</button>' : emptySessions('Practice a few questions to see your sessions and worked solutions here.')}`;
   if (!historyList.length) {
     $('#history .empty button').onclick = () => go('practice');
     return;
   }
+  let shown = 0;
+  function showMore() {
+    const batch = historyList.slice(shown, shown + 100);
+    $('.history').insertAdjacentHTML('beforeend', batch.map((r,i) => {
+      const date = new Date(r.date).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+      const tag = r.items ? 'button' : 'div';
+      return `<${tag} class="history-row" data-index="${shown + i}">${sprite(r.mode)}<span><strong>${modes[r.mode].name} · ${clock(r.seconds)}</strong>
+        <small>${date}${r.complete ? '' : ' · Ended early'}</small></span><span>${r.correct} / ${r.total}<small>Correct</small></span>
+        <span>${rate(r.correct,r.total)}<small>Accuracy</small></span>${r.items ? icon('arrow') : ''}</${tag}>`;
+    }).join(''));
+    shown += batch.length;
+    $('#moreHistory').hidden = shown === historyList.length;
+  }
+  showMore();
+  $('#moreHistory').onclick = showMore;
   all('button.history-row').forEach(btn => btn.onclick = () => results(historyList[Number(btn.dataset.index)],false,true));
   $('#clear').onclick = () => {
     modal('Clear practice history?', '<p>This removes all saved sessions and personal bests from this browser. Your settings will stay.</p><div class="actions"><button id="cancel" class="quiet">Cancel</button><button id="erase" class="secondary danger">Clear history</button></div>');

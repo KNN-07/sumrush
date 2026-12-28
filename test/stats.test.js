@@ -1,9 +1,35 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { scoreAverages, scoreTrend } = require('../stats.js');
+const { retainedHistory, scoreAverages, scoreTrend } = require('../stats.js');
 
 const now = new Date(2026, 2, 10, 14).getTime();
 const round = (correct, date = now) => ({ correct, date, complete: true, key: 'sprint' });
+
+test('history retains more than 120 scores but only the latest 10 reviews', () => {
+  const history = Array.from({ length: 500 }, (_, i) => ({ ...round(i), items: [i] }));
+  const kept = retainedHistory(history);
+  assert.equal(kept.length, 500);
+  assert.deepEqual(kept.filter(r => r.items), history.slice(0, 10));
+  assert.deepEqual(scoreAverages(kept, 7, 500).attempts, { score: 249.5, count: 500 });
+});
+
+test('history fits exactly 2 MB of UTF-16 JSON and evicts the oldest sessions first', () => {
+  const newest = { ...round(3), items: ['×'] };
+  const older = round(2);
+  const history = [newest, older];
+  newest.items.push('😀');
+  newest.items[0] += 'a'.repeat(1024 * 1024 - JSON.stringify(history).length);
+  assert.deepEqual(retainedHistory([...history, round(1)]), history);
+  newest.items[0] += 'a';
+  assert.deepEqual(retainedHistory([...history, round(1)]), [newest]);
+});
+
+test('an oversized review keeps the score and leaves the original answers intact', () => {
+  const newest = { ...round(2), items: ['a'.repeat(1024 * 1024)] };
+  const kept = retainedHistory([newest, round(1)]);
+  assert.deepEqual(JSON.parse(JSON.stringify(kept)), [round(2), round(1)]);
+  assert.equal(newest.items.length, 1);
+});
 
 test('days include today and start at local midnight, with equal weight per round', () => {
   const start = new Date(2026, 2, 8).getTime();
